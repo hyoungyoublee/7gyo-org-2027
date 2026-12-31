@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>연락처 시험</title>
+<style>*{box-sizing:border-box}body{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;background:#faf7f0;color:#18293b;margin:0;padding:22px 18px;word-break:keep-all;font-size:17px;line-height:1.5}h1{font-size:23px;margin:0 0 6px}p{margin:0 0 16px}
+a{display:flex;align-items:center;min-height:58px;margin:10px 0;padding:8px 16px;border-radius:12px;background:#173a5e;color:#fff;font-weight:700;text-decoration:none}#log{margin-top:18px;padding:14px;border-radius:12px;background:#fff;border:1px solid #dfddd3;min-height:56px}</style></head>
+<body><h1>연락처 바로 열기 시험</h1><p>1번부터 하나씩 눌러 보세요. 이름은 <b>시험용 집사</b>, 번호는 가짜입니다.</p>
+<a data-n="1">1번 연락처 바로 열기</a><a data-n="2">2번 삼성 연락처로 열기</a><a data-n="3">3번 연락처에 번호 추가</a>
+<div id="log" role="status">아직 누르지 않았습니다</div>
+<script>
+const name = encodeURIComponent("시험용 집사"), tel = "01000000000", log = document.getElementById("log");
+const back = n => `S.browser_fallback_url=${encodeURIComponent(location.href.split(/[?#]/)[0] + "?fail=" + n)};`;
+const link = {
+  1: `intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/contact;S.name=${name};S.phone=${tel};${back(1)}end`,
+  2: `intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/contact;package=com.samsung.android.app.contacts;S.name=${name};S.phone=${tel};${back(2)}end`,
+  3: `intent:#Intent;action=android.intent.action.INSERT_OR_EDIT;type=vnd.android.cursor.item/contact;S.name=${name};S.phone=${tel};${back(3)}end`
+};
+let left = false; document.addEventListener("visibilitychange", () => { if (document.hidden) left = true; });
+document.querySelectorAll("a").forEach(a => { a.href = link[a.dataset.n]; a.addEventListener("click", () => { left = false; const n = a.dataset.n; log.textContent = n + "번 여는 중"; setTimeout(() => log.textContent = left ? n + "번: 다른 화면이 열렸습니다" : n + "번: 열리지 않았습니다", 2500); }); });
+const f = new URLSearchParams(location.search).get("fail"); if (/^[123]$/.test(f)) log.textContent = f + "번: 폰이 막아서 열리지 않았습니다";
+</script></body></html>
